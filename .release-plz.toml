@@ -1,24 +1,21 @@
-# Release configuration for nix_rust_template
+# Release configuration for boids_lib
 # Only process the shared library package
 
 [workspace]
 allow_dirty = true # allow updating repositories with uncommitted changes
 
 [[package]]
-name = "nix_rust_template"
+name = "boids_lib"
 changelog_update = true # enable changelog update
 publish = false
 
 [[package]]
-name = "nix_rust_template-client"
+name = "boids_client"
 publish = false
 
-[[package]]
-name = "nix_rust_template-server"
-publish = false
 
 [[package]]
-name = "nix_rust_template-web"
+name = "boids_wasm"
 publish = false
 
 [changelog]

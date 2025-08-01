@@ -82,7 +82,7 @@
         # i.e. non-wasm / non-browser stuff first
         # ---------------------------------------
         nativeArgs = commonArgs // {
-          pname = "nix_rust_template";
+          pname = "boids_lib";
         };
 
         # Build *just* the cargo dependencies, so we can reuse
@@ -106,7 +106,7 @@
         # ----------------------------
         wasmArgs = commonArgs // {
           pname = "web";
-          cargoExtraArgs = "--package=nix_rust_template-web";
+          cargoExtraArgs = "--package=boids_wasm";
           CARGO_BUILD_TARGET = "wasm32-unknown-unknown";
         };
         wasmCargoArtifacts = craneLib.buildDepsOnly (
@@ -156,7 +156,7 @@
         # -----------------------------
         webArgs = commonArgs // {
           pname = "client";
-          cargoExtraArgs = "--package=nix_rust_template-client";
+          cargoExtraArgs = "--package=boids_client";
           CARGO_BUILD_TARGET = "wasm32-unknown-unknown";
         };
         webCargoArtifacts = craneLib.buildDepsOnly (

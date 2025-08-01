@@ -121,7 +121,7 @@ jobs:
     - name: Prepare npm package from artifacts
       run: |
         # Extract web package from artifacts
-        if [ -d "artifacts/nix_rust_template-web" ]; then
+        if [ -d "artifacts/boids_wasm" ]; then
           mkdir -p pkg
           cp -r artifacts/web/*/pkg pkg/
         fi

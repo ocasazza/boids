@@ -1,4 +1,4 @@
-use nix_rust_template::Post;
+use boids_lib::Post;
 use web_sys::window;
 
 /// The main function of the client application.
@@ -27,7 +27,7 @@ fn main() {
 
 // use gloo::net;
 // use yew::prelude::*;
-// use nix_rust_template::Post;
+// use boids_lib::Post;
 
 // async fn request_posts() -> Vec<Post> {
 //     net::http::Request::get("http://localhost:8000/posts")

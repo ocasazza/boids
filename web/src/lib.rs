@@ -1,4 +1,4 @@
-use nix_rust_template::Post;
+use boids_lib::Post;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
