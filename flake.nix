@@ -59,16 +59,19 @@
           # ! this can be optimized
           inherit src;
           strictDeps = true;
-          buildInputs = [
-            pkgs.cacert
-          ] ++ lib.optionals pkgs.stdenv.isDarwin [
-            pkgs.libiconv
-            pkgs.openssl
-            # Additional darwin specific inputs can be set here
-          ] ++ lib.optionals pkgs.stdenv.isLinux [
-            pkgs.openssl
-            pkgs.pkg-config
-          ];
+          buildInputs =
+            [
+              pkgs.cacert
+            ]
+            ++ lib.optionals pkgs.stdenv.isDarwin [
+              pkgs.libiconv
+              pkgs.openssl
+              # Additional darwin specific inputs can be set here
+            ]
+            ++ lib.optionals pkgs.stdenv.isLinux [
+              pkgs.openssl
+              pkgs.pkg-config
+            ];
           # Set SSL certificate environment variables
           SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
           NIX_SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
@@ -90,25 +93,10 @@
         # build the library / shared rust crate
         # that can be published to crates.io
         # ---------------------------------
-        myShared = craneLib.buildPackage (
+        boidsLib = craneLib.buildPackage (
           nativeArgs
           // {
             inherit cargoArtifacts;
-          }
-        );
-
-        # -----------------------------
-        # build a native application
-        # that uses the shared library
-        # -----------------------------
-        myServer = craneLib.buildPackage (
-          nativeArgs
-          // {
-            inherit cargoArtifacts;
-            # The server needs to know where the client's dist dir is to
-            # serve it, so we pass it as an environment variable at build time
-            # Use a placeholder path during build, the actual client will be available separately
-            CLIENT_DIST = "./client/dist";
           }
         );
 
@@ -127,33 +115,40 @@
             doCheck = false;
           }
         );
-        myWeb = craneLib.mkCargoDerivation (wasmArgs // {
-          cargoArtifacts = wasmCargoArtifacts;
-          doCheck = false;
-          buildPhaseCargoCommand = ''
-            HOME=$(mktemp -d fake-homeXXXX)
-            cd ./web
-            wasm-pack build --target web --out-dir pkg
-            cd ..
-          '';
-          installPhaseCommand = ''
-            mkdir -p $out
-            cp -r ./web/pkg $out/
-          '';
-          nativeBuildInputs = with pkgs; [
-            binaryen
-            wasm-bindgen-cli
-            wasm-pack
-            nodejs
-            cacert
-          ] ++ lib.optionals stdenv.isLinux [
-            # Linux-specific tools for debugging if needed
-            # pkgs.strace
-          ] ++ lib.optionals stdenv.isDarwin [
-            pkgs.libiconv
-            pkgs.openssl
-          ];
-        });
+        boidsWasmLib = craneLib.mkCargoDerivation (
+          wasmArgs
+          // {
+            cargoArtifacts = wasmCargoArtifacts;
+            doCheck = false;
+            buildPhaseCargoCommand = ''
+              HOME=$(mktemp -d fake-homeXXXX)
+              cd ./web
+              wasm-pack build --target web --out-dir pkg
+              cd ..
+            '';
+            installPhaseCommand = ''
+              mkdir -p $out
+              cp -r ./web/pkg $out/
+            '';
+            nativeBuildInputs =
+              with pkgs;
+              [
+                binaryen
+                wasm-bindgen-cli
+                wasm-pack
+                nodejs
+                cacert
+              ]
+              ++ lib.optionals stdenv.isLinux [
+                # Linux-specific tools for debugging if needed
+                # pkgs.strace
+              ]
+              ++ lib.optionals stdenv.isDarwin [
+                pkgs.libiconv
+                pkgs.openssl
+              ];
+          }
+        );
 
         # -----------------------------
         # build a in-browser client
@@ -170,9 +165,9 @@
             doCheck = false;
           }
         );
-        # # Build the frontend of the application.
-        # # This derivation is a directory you can put on a webserver.
-        myClient = craneLib.buildTrunkPackage (
+        # Build the frontend of the application.
+        # This derivation is a directory you can put on a webserver.
+        boidsClient = craneLib.buildTrunkPackage (
           webArgs
           // {
             cargoArtifacts = webCargoArtifacts;
@@ -195,25 +190,20 @@
                 pname = "wasm-bindgen-cli";
                 version = "0.2.100";
                 hash = "sha256-3RJzK7mkYFrs7C/WkhW9Rr4LdP5ofb2FdYGz1P7Uxog=";
-                # hash = "sha256-3RJzK7mkYFrs7C/WkhW9Rr4LdP5ofb2FdYGz1P7Uxog=";
               };
               cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
                 inherit src;
                 inherit (src) pname version;
                 hash = "sha256-qsO12332HSjWCVKtf1cUePWWb9IdYUmT+8OPj/XP2WE=";
-                # hash = "sha256-qsO12332HSjWCVKtf1cUePWWb9IdYUmT+8OPj/XP2WE=";
               };
             };
           }
         );
-
-
       in
       {
         checks = {
           # Build the crate as part of `nix flake check` for convenience
-          inherit myShared myWeb myServer myClient; # myCli;
-
+          inherit boidsLib boidsWasmLib boidsClient; # myCli;
           docs = craneLib.cargoDoc (
             commonArgs
             // {
@@ -241,14 +231,10 @@
           fmt = craneLib.cargoFmt commonArgs;
         };
 
-        packages.default = myShared;
-        packages.nix_rust_template = myShared;
-        packages.nix_rust_template-web = myWeb;
-
-        apps.server = flake-utils.lib.mkApp {
-          name = "nix_rust_template-server";
-          drv = myServer;
-        };
+        packages.default = boidsLib;
+        packages.boids_lib = boidsLib;
+        packages.boids_wasm = boidsWasmLib;
+        packages.boids_client = boidsClient;
 
         # app to copy all outpaths from omnix result to local ./artifacts folder
         apps.get-build-artifacts = flake-utils.lib.mkApp {
@@ -260,18 +246,6 @@
             jq -r '.result.ROOT.build.byName | to_entries[] | "\(.key):\(.value)"' result | while IFS=':' read -r name path; do
               [ -e "$path" ] && mkdir -p "artifacts/$name" && cp -r "$path" "artifacts/$name/"
             done
-          '';
-        };
-
-        # app to update repository statistics, coverage info, etc
-        apps.update-repo-info = flake-utils.lib.mkApp {
-          name = "update-repo-info";
-          drv = pkgs.writeShellScriptBin "update-repo-info" ''
-            set -euo pipefail
-            echo "" > COVERAGE.md
-            echo "# Project Information and Code Coverage" >> COVERAGE.md
-            echo "## Code Statistics" >> COVERAGE.md
-            nix develop -c tokei --hidden -C >> COVERAGE.md
           '';
         };
 

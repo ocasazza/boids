@@ -1,5 +1,5 @@
 [package]
-name = "nix_rust_template-web"
+name = "boids_wasm"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

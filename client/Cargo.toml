@@ -1,5 +1,5 @@
 [package]
-name = "nix_rust_template-client"
+name = "boids_client"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -29,15 +29,8 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@main
       - name: Install omnix
         run: nix --accept-flake-config profile install "github:juspay/omnix"
-      - name: Debug system info
-        run: |
-          echo "System: $(uname -a)"
-          echo "Nix version: $(nix --version)"
-          echo "Om version: $(om --version)"
-          echo "Available systems: $(nix eval --impure --expr 'builtins.currentSystem')"
       - name: Run omnix CI
         run: om ci --verbose
-      - run: nix run .#update-repo-info
       - name: collect artifacts from om build into an "artifacts/" folder
         run: nix run .#get-build-artifacts
       - name: Upload all build artifacts (combined)
@@ -164,8 +157,8 @@ jobs:
         run: |
           # Extract documentation from crane-template-doc artifact
           mkdir -p target/doc/rustdoc
-          if [ -d "artifacts/nix_rust_template-doc" ]; then
-            cp -r artifacts/nix_rust_template-doc/*nix_rust_template-doc*/* target/doc/rustdoc
+          if [ -d "artifacts/boids-doc" ]; then
+            cp -r artifacts/boids-doc/*boids-doc*/* target/doc/rustdoc
           fi
 
       - name: Prepare GitHub Pages content
@@ -174,8 +167,8 @@ jobs:
           mkdir -p target/doc/demo
 
           # Copy WASM demo files from client-trunk artifact if available
-          if [ -d "artifacts/nix_rust_template-client" ]; then
-            cp -r artifacts/nix_rust_template-client/* target/doc/demo/ 2>/dev/null || true
+          if [ -d "artifacts/boids_client" ]; then
+            cp -r artifacts/boids_client/* target/doc/demo/ 2>/dev/null || true
           fi
 
           # Copy the GitHub Pages index template as the main index
