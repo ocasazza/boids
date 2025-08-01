@@ -1,4 +1,3 @@
-use boids_lib::Post;
 use web_sys::window;
 
 /// The main function of the client application.
@@ -7,16 +6,12 @@ use web_sys::window;
 /// and then appends a greeting to the document body.
 fn main() {
     console_error_panic_hook::set_once();
-    let post = Post {
-        title: "Nix Rust Template".to_string(),
-        author_name: "Olive Casazza".to_string(),
-        text: "🚀 Blazingly Fast".to_string(),
-    };
+
     let document = window()
         .and_then(|win| win.document())
         .expect("Could not access the document");
     let body = document.body().expect("Could not access document.body");
-    let greeting = format!("Hello {}!", post.author_name);
+    let greeting = format!("Hello {}!", "world");
     let text_node = document.create_text_node(&greeting);
     body.append_child(text_node.as_ref())
         .expect("Failed to append text");

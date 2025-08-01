@@ -1,5 +1,4 @@
-use boids_lib::Post;
-use wasm_bindgen::prelude::*;
+use wasm_bindgen::prelude::wasm_bindgen;
 
 #[wasm_bindgen]
 extern "C" {
@@ -9,10 +8,6 @@ extern "C" {
 /// A function that creates a new `Post` and then alerts the author's name.
 #[wasm_bindgen]
 pub fn greet() {
-    let post = Post {
-        title: "Nix Rust Template".to_string(),
-        author_name: "Olive Casazza".to_string(),
-        text: "🚀 Blazingly Fast".to_string(),
-    };
-    alert(post.author_name.as_str());
+    let greet = "hello";
+    alert(greet);
 }
