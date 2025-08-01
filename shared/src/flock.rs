@@ -57,6 +57,17 @@ impl Flock {
         }
     }
 
+    pub fn remove_species(&mut self, species_id: usize) -> bool {
+        // Remove the species from the species HashMap
+        if self.species.remove(&species_id).is_some() {
+            // Remove all boids that belong to this species
+            self.boids.retain(|boid| boid.species_id != species_id);
+            true
+        } else {
+            false
+        }
+    }
+
     pub fn add_boids(&mut self, count: usize, species_id: usize) {
         if !self.species.contains_key(&species_id) {
             return;

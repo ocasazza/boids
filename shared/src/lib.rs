@@ -6,7 +6,7 @@ mod util;
 
 pub use boid::Boid;
 pub use flock::Flock;
-pub use species::Species;
+pub use species::{Species, SpeciesConstraints};
 
 #[cfg(test)]
 mod tests {

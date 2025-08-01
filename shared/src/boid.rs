@@ -53,7 +53,6 @@ impl Boid {
                 .sum::<Vec3>() / count;
             let alignment = (avg_velocity.normalize_or_zero() * species.max_speed - self.velocity)
                 .clamp_length_max(species.max_force) * species.alignment_force;
-
             // Cohesion - same species
             let center_of_mass: Vec3 = same_species.iter()
                 .map(|&(pos, _)| pos)
@@ -88,7 +87,6 @@ impl Boid {
 
             total_force += alignment + cohesion + separation;
         }
-
         // Process other species interactions
         if !other_species.is_empty() {
             let count = other_species.len() as f32;

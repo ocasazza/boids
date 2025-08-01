@@ -1,0 +1,48 @@
+{
+  "species": [
+    {
+      "name": "Green Giants",
+      "color": [
+        0.0,
+        0.30617136,
+        0.41630247
+      ],
+      "alignment_radius": 640.0,
+      "cohesion_radius": 600.0,
+      "separation_radius": 460.0,
+      "alignment_force": 0.9,
+      "cohesion_force": 0.5,
+      "separation_force": 0.5,
+      "max_speed": 6.5,
+      "max_force": 1.2,
+      "size": 3.1,
+      "spawn_rate_multiplier": 1.0,
+      "other_species_alignment_multiplier": 0.1,
+      "other_species_cohesion_multiplier": 1.1,
+      "other_species_separation_multiplier": 0.8,
+      "boid_count": 84
+    },
+    {
+      "name": "Random Species 4",
+      "color": [
+        0.40392157,
+        0.16078436,
+        0.06666666
+      ],
+      "alignment_radius": 470.0,
+      "cohesion_radius": 610.0,
+      "separation_radius": 530.0,
+      "alignment_force": 0.3,
+      "cohesion_force": 0.9,
+      "separation_force": 0.6,
+      "max_speed": 15.0,
+      "max_force": 0.4,
+      "size": 3.5697482,
+      "spawn_rate_multiplier": 3.45,
+      "other_species_alignment_multiplier": 2.0,
+      "other_species_cohesion_multiplier": 0.3,
+      "other_species_separation_multiplier": 0.5,
+      "boid_count": 84
+    }
+  ]
+}

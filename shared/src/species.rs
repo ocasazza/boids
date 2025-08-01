@@ -1,6 +1,43 @@
 use rand::Rng;
 
 #[derive(Clone, Debug)]
+pub struct SpeciesConstraints {
+    pub alignment_radius: (f32, f32),
+    pub cohesion_radius: (f32, f32),
+    pub separation_radius: (f32, f32),
+    pub alignment_force: (f32, f32),
+    pub cohesion_force: (f32, f32),
+    pub separation_force: (f32, f32),
+    pub max_speed: (f32, f32),
+    pub max_force: (f32, f32),
+    pub size: (f32, f32),
+    pub spawn_rate_multiplier: (f32, f32),
+    pub other_species_alignment_multiplier: (f32, f32),
+    pub other_species_cohesion_multiplier: (f32, f32),
+    pub other_species_separation_multiplier: (f32, f32),
+}
+
+impl SpeciesConstraints {
+    pub const fn default() -> Self {
+        Self {
+            alignment_radius: (0.1, 1000.0),
+            cohesion_radius: (0.1, 1000.0),
+            separation_radius: (0.1, 1000.0),
+            alignment_force: (-5.0, 5.0),
+            cohesion_force: (-5.0, 5.0),
+            separation_force: (-5.0, 5.0),
+            max_speed: (0.1, 15.0),
+            max_force: (0.001, 5.000),
+            size: (0.1, 5.0),
+            spawn_rate_multiplier: (0.1, 5.0),
+            other_species_alignment_multiplier: (-5.0, 5.0),
+            other_species_cohesion_multiplier: (-5.0, 5.0),
+            other_species_separation_multiplier: (-5.0, 5.0),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
 pub struct Species {
     // Behavior radii
     pub alignment_radius: f32,
@@ -41,8 +78,14 @@ impl Species {
         SpeciesBuilder::new()
     }
 
+    /// Get the constraints for species parameters
+    pub fn constraints() -> SpeciesConstraints {
+        SpeciesConstraints::default()
+    }
+
     pub fn random() -> Self {
         let mut rng = rand::rng();
+        let constraints = Self::constraints();
 
         // Generate random color components
         let r = rng.random_range(0..=255);
@@ -51,33 +94,25 @@ impl Species {
         let color = ((r as u32) << 24) | ((g as u32) << 16) | ((b as u32) << 8) | 0xFF;
 
         Self {
-            // Radii between 25 and 100
-            alignment_radius: rng.random_range(25.0..100.0),
-            cohesion_radius: rng.random_range(25.0..100.0),
-            separation_radius: rng.random_range(15.0..50.0),
+            alignment_radius: rng.random_range(constraints.alignment_radius.0..constraints.alignment_radius.1),
+            cohesion_radius: rng.random_range(constraints.cohesion_radius.0..constraints.cohesion_radius.1),
+            separation_radius: rng.random_range(constraints.separation_radius.0..constraints.separation_radius.1),
 
-            // Forces between 0.5 and 2.0
-            alignment_force: rng.random_range(0.5..2.0),
-            cohesion_force: rng.random_range(0.5..2.0),
-            separation_force: rng.random_range(0.5..2.0),
+            alignment_force: rng.random_range(constraints.alignment_force.0..constraints.alignment_force.1),
+            cohesion_force: rng.random_range(constraints.cohesion_force.0..constraints.cohesion_force.1),
+            separation_force: rng.random_range(constraints.separation_force.0..constraints.separation_force.1),
 
-            // Speed between 2.0 and 6.0
-            max_speed: rng.random_range(2.0..6.0),
-            // Force between 0.05 and 0.2
-            max_force: rng.random_range(0.05..0.2),
+            max_speed: rng.random_range(constraints.max_speed.0..constraints.max_speed.1),
+            max_force: rng.random_range(constraints.max_force.0..constraints.max_force.1),
 
-            // Size between 3.0 and 8.0
-            size: rng.random_range(3.0..8.0),
-            // Random RGB color with full opacity
+            size: rng.random_range(constraints.size.0..constraints.size.1),
             color,
 
-            // Spawn rate between 0.5 and 2.0
-            spawn_rate_multiplier: rng.random_range(0.5..2.0),
+            spawn_rate_multiplier: rng.random_range(constraints.spawn_rate_multiplier.0..constraints.spawn_rate_multiplier.1),
 
-            // Random inter-species interaction multipliers
-            other_species_alignment_multiplier: rng.random_range(0.2..1.0),
-            other_species_cohesion_multiplier: rng.random_range(0.2..1.0),
-            other_species_separation_multiplier: rng.random_range(1.0..2.0),
+            other_species_alignment_multiplier: rng.random_range(constraints.other_species_alignment_multiplier.0..constraints.other_species_alignment_multiplier.1),
+            other_species_cohesion_multiplier: rng.random_range(constraints.other_species_cohesion_multiplier.0..constraints.other_species_cohesion_multiplier.1),
+            other_species_separation_multiplier: rng.random_range(constraints.other_species_separation_multiplier.0..constraints.other_species_separation_multiplier.1),
         }
     }
 }
