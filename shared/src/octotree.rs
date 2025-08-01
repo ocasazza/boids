@@ -253,10 +253,8 @@ impl OctotreeNode {
 
         // Recursively check children
         if self.divided {
-            for child_opt in &self.children {
-                if let Some(ref child) = child_opt {
-                    child.query_box(range, found);
-                }
+            for child in self.children.iter().flatten() {
+                child.query_box(range, found);
             }
         }
     }
@@ -278,10 +276,8 @@ impl OctotreeNode {
 
         // Recursively check children
         if self.divided {
-            for child_opt in &self.children {
-                if let Some(ref child) = child_opt {
-                    child.query_sphere(center, radius, found);
-                }
+            for child in self.children.iter().flatten() {
+                child.query_sphere(center, radius, found);
             }
         }
     }
@@ -306,11 +302,9 @@ impl OctotreeNode {
 
         // Recursively check children
         if self.divided && found.len() < max_results {
-            for child_opt in &self.children {
-                if let Some(ref child) = child_opt {
-                    if child.query_sphere_limited(center, radius, found, max_results) {
-                        return true;
-                    }
+            for child in self.children.iter().flatten() {
+                if child.query_sphere_limited(center, radius, found, max_results) {
+                    return true;
                 }
             }
         }
@@ -322,10 +316,8 @@ impl OctotreeNode {
     pub fn count_points(&self) -> usize {
         let mut count = self.points.len();
         if self.divided {
-            for child_opt in &self.children {
-                if let Some(ref child) = child_opt {
-                    count += child.count_points();
-                }
+            for child in self.children.iter().flatten() {
+                count += child.count_points();
             }
         }
         count
@@ -435,24 +427,22 @@ impl Octotree {
     pub fn stats(&self) -> OctotreeStats {
         if let Some(ref root) = self.root {
             let mut stats = OctotreeStats::default();
-            self.collect_stats(root, &mut stats);
+            Octotree::collect_stats(root, &mut stats);
             stats
         } else {
             OctotreeStats::default()
         }
     }
 
-    fn collect_stats(&self, node: &OctotreeNode, stats: &mut OctotreeStats) {
+    fn collect_stats(node: &OctotreeNode, stats: &mut OctotreeStats) {
         stats.total_nodes += 1;
         stats.total_points += node.points.len();
         stats.max_depth = stats.max_depth.max(node.depth);
 
         if node.divided {
             stats.internal_nodes += 1;
-            for child_opt in &node.children {
-                if let Some(ref child) = child_opt {
-                    self.collect_stats(child, stats);
-                }
+            for child in node.children.iter().flatten() {
+                Self::collect_stats(child, stats);
             }
         } else {
             stats.leaf_nodes += 1;

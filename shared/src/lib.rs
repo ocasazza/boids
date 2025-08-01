@@ -30,22 +30,18 @@ mod tests {
 
     #[test]
     fn test_species_creation() {
-        let species = Species::new(
-            40.0,
-            45.0,
-            20.0,
-            1.2,
-            0.8,
-            1.5,
-            3.0,
-            0.2,
-            6.0,
-            0xFF0000FF,
-            1.2,
-            1.2,
-            1.2,
-            1.2
-        );
+        let species = Species::builder()
+            .alignment_radius(40.0)
+            .cohesion_radius(45.0)
+            .separation_radius(20.0)
+            .forces(1.2, 0.8, 1.5)
+            .max_speed(3.0)
+            .max_force(0.2)
+            .size(6.0)
+            .color(0xFF0000FF)
+            .spawn_rate_multiplier(1.2)
+            .inter_species_multipliers(1.2, 1.2, 1.2)
+            .build();
 
         let container = util::get_random_vec3();
         let mut flock = Flock::new(container, 0);

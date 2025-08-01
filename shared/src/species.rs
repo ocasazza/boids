@@ -29,58 +29,16 @@ pub struct Species {
     pub other_species_separation_multiplier: f32,
 }
 
-impl Species {
-    pub fn new(
-        alignment_radius: f32,
-        cohesion_radius: f32,
-        separation_radius: f32,
-        alignment_force: f32,
-        cohesion_force: f32,
-        separation_force: f32,
-        max_speed: f32,
-        max_force: f32,
-        size: f32,
-        color: u32,
-        spawn_rate_multiplier: f32,
-        other_species_alignment_multiplier: f32,
-        other_species_cohesion_multiplier: f32,
-        other_species_separation_multiplier: f32,
-    ) -> Self {
-        Self {
-            alignment_radius,
-            cohesion_radius,
-            separation_radius,
-            alignment_force,
-            cohesion_force,
-            separation_force,
-            max_speed,
-            max_force,
-            size,
-            color,
-            spawn_rate_multiplier,
-            other_species_alignment_multiplier,
-            other_species_cohesion_multiplier,
-            other_species_separation_multiplier,
-        }
-    }
+/// Builder pattern for creating Species with optional parameters
+pub struct SpeciesBuilder {
+    species: Species,
+}
 
-    pub fn default() -> Self {
-        Self {
-            alignment_radius: 50.0,
-            cohesion_radius: 50.0,
-            separation_radius: 25.0,
-            alignment_force: 1.0,
-            cohesion_force: 1.0,
-            separation_force: 1.0,
-            max_speed: 4.0,
-            max_force: 0.1,
-            size: 5.0,
-            color: 0xFF0000FF, // Red color
-            spawn_rate_multiplier: 1.0,
-            other_species_alignment_multiplier: 0.5,
-            other_species_cohesion_multiplier: 0.5,
-            other_species_separation_multiplier: 1.5,
-        }
+impl Species {
+
+    /// Create a species builder for easier configuration
+    pub fn builder() -> SpeciesBuilder {
+        SpeciesBuilder::new()
     }
 
     pub fn random() -> Self {
@@ -121,5 +79,98 @@ impl Species {
             other_species_cohesion_multiplier: rng.random_range(0.2..1.0),
             other_species_separation_multiplier: rng.random_range(1.0..2.0),
         }
+    }
+}
+
+impl Default for Species {
+    fn default() -> Self {
+        Self {
+            alignment_radius: 50.0,
+            cohesion_radius: 50.0,
+            separation_radius: 25.0,
+            alignment_force: 1.0,
+            cohesion_force: 1.0,
+            separation_force: 1.0,
+            max_speed: 4.0,
+            max_force: 0.1,
+            size: 5.0,
+            color: 0xFF0000FF, // Red color
+            spawn_rate_multiplier: 1.0,
+            other_species_alignment_multiplier: 0.5,
+            other_species_cohesion_multiplier: 0.5,
+            other_species_separation_multiplier: 1.5,
+        }
+    }
+}
+
+impl SpeciesBuilder {
+    pub fn new() -> Self {
+        Self {
+            species: Species::default(),
+        }
+    }
+
+    pub fn alignment_radius(mut self, radius: f32) -> Self {
+        self.species.alignment_radius = radius;
+        self
+    }
+
+    pub fn cohesion_radius(mut self, radius: f32) -> Self {
+        self.species.cohesion_radius = radius;
+        self
+    }
+
+    pub fn separation_radius(mut self, radius: f32) -> Self {
+        self.species.separation_radius = radius;
+        self
+    }
+
+    pub fn forces(mut self, alignment: f32, cohesion: f32, separation: f32) -> Self {
+        self.species.alignment_force = alignment;
+        self.species.cohesion_force = cohesion;
+        self.species.separation_force = separation;
+        self
+    }
+
+    pub fn max_speed(mut self, speed: f32) -> Self {
+        self.species.max_speed = speed;
+        self
+    }
+
+    pub fn max_force(mut self, force: f32) -> Self {
+        self.species.max_force = force;
+        self
+    }
+
+    pub fn size(mut self, size: f32) -> Self {
+        self.species.size = size;
+        self
+    }
+
+    pub fn color(mut self, color: u32) -> Self {
+        self.species.color = color;
+        self
+    }
+
+    pub fn spawn_rate_multiplier(mut self, multiplier: f32) -> Self {
+        self.species.spawn_rate_multiplier = multiplier;
+        self
+    }
+
+    pub fn inter_species_multipliers(mut self, alignment: f32, cohesion: f32, separation: f32) -> Self {
+        self.species.other_species_alignment_multiplier = alignment;
+        self.species.other_species_cohesion_multiplier = cohesion;
+        self.species.other_species_separation_multiplier = separation;
+        self
+    }
+
+    pub fn build(self) -> Species {
+        self.species
+    }
+}
+
+impl Default for SpeciesBuilder {
+    fn default() -> Self {
+        Self::new()
     }
 }

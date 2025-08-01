@@ -24,9 +24,18 @@ impl Flock {
         };
 
         // Create a default species with neutral inter-species behavior
-        let default_species = Species::new(
-            50.0, 50.0, 25.0, 1.0, 1.0, 1.0, 4.0, 0.1, 5.0, 0xFF0000FF, 1.0, 0.5, 0.5, 1.5,
-        );
+        let default_species = Species::builder()
+            .alignment_radius(50.0)
+            .cohesion_radius(50.0)
+            .separation_radius(25.0)
+            .forces(1.0, 1.0, 1.0)
+            .max_speed(4.0)
+            .max_force(0.1)
+            .size(5.0)
+            .color(0xFF0000FF)
+            .spawn_rate_multiplier(1.0)
+            .inter_species_multipliers(0.5, 0.5, 1.5)
+            .build();
         let default_species_id = flock.add_species(default_species);
         flock.add_boids(count, default_species_id);
         flock
@@ -40,8 +49,8 @@ impl Flock {
     }
 
     pub fn update_species(&mut self, species_id: usize, species: Species) -> bool {
-        if self.species.contains_key(&species_id) {
-            self.species.insert(species_id, species);
+        if let std::collections::hash_map::Entry::Occupied(mut e) = self.species.entry(species_id) {
+            e.insert(species);
             true
         } else {
             false
@@ -175,13 +184,26 @@ impl Flock {
         self.boids.len()
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.boids.is_empty()
+    }
+
     pub fn set_size(&mut self, target_size: usize) {
         let current_size = self.boids.len();
         if target_size > current_size {
             // Add more boids with default species
-            let default_species = Species::new(
-                50.0, 50.0, 25.0, 1.0, 1.0, 1.0, 4.0, 0.1, 5.0, 0xFF0000FF, 1.0, 0.5, 0.5, 1.5,
-            );
+            let default_species = Species::builder()
+                .alignment_radius(50.0)
+                .cohesion_radius(50.0)
+                .separation_radius(25.0)
+                .forces(1.0, 1.0, 1.0)
+                .max_speed(4.0)
+                .max_force(0.1)
+                .size(5.0)
+                .color(0xFF0000FF)
+                .spawn_rate_multiplier(1.0)
+                .inter_species_multipliers(0.5, 0.5, 1.5)
+                .build();
             let species_id = self.add_species(default_species);
             self.add_boids(target_size - current_size, species_id);
         } else if target_size < current_size {
@@ -217,22 +239,18 @@ mod tests {
 
     #[test]
     fn test_species_creation() {
-        let species = Species::new(
-            40.0,
-            45.0,
-            20.0,
-            1.2,
-            0.8,
-            1.5,
-            3.0,
-            0.2,
-            6.0,
-            0xFF0000FF,
-            1.2,
-            0.5,
-            0.5,
-            1.5,
-        );
+        let species = Species::builder()
+            .alignment_radius(40.0)
+            .cohesion_radius(45.0)
+            .separation_radius(20.0)
+            .forces(1.2, 0.8, 1.5)
+            .max_speed(3.0)
+            .max_force(0.2)
+            .size(6.0)
+            .color(0xFF0000FF)
+            .spawn_rate_multiplier(1.2)
+            .inter_species_multipliers(0.5, 0.5, 1.5)
+            .build();
 
         assert_eq!(species.alignment_radius, 40.0);
         assert_eq!(species.cohesion_radius, 45.0);
@@ -251,15 +269,18 @@ mod tests {
     fn test_multiple_species() {
         let container = util::get_random_vec3();
         let mut flock = Flock::new(container, 10);
-        let fast_species = Species::new(
-            50.0, 50.0, 25.0, // radii
-            1.0, 1.0, 1.0, // forces
-            6.0, 0.2,        // speed/force
-            8.0,        // size
-            0x00FF00FF, // color (green)
-            1.5,        // spawn multiplier
-            0.5, 0.5, 1.5, // other species interaction multipliers
-        );
+        let fast_species = Species::builder()
+            .alignment_radius(50.0)
+            .cohesion_radius(50.0)
+            .separation_radius(25.0)
+            .forces(1.0, 1.0, 1.0)
+            .max_speed(6.0)
+            .max_force(0.2)
+            .size(8.0)
+            .color(0x00FF00FF)
+            .spawn_rate_multiplier(1.5)
+            .inter_species_multipliers(0.5, 0.5, 1.5)
+            .build();
         let species_id = flock.add_species(fast_species);
         flock.add_boids(5, species_id);
 
@@ -272,15 +293,18 @@ mod tests {
         let container = util::get_random_vec3();
         let mut flock = Flock::new(container, 10);
         let species_id = flock.add_species(Species::default());
-        let updated_species = Species::new(
-            60.0, 60.0, 30.0, // radii
-            1.2, 0.8, 1.5, // forces
-            5.0, 0.3,        // speed/force
-            7.0,        // size
-            0x0000FFFF, // color (blue)
-            1.0,        // spawn multiplier
-            0.5, 0.5, 1.5, // other species interaction multipliers
-        );
+        let updated_species = Species::builder()
+            .alignment_radius(60.0)
+            .cohesion_radius(60.0)
+            .separation_radius(30.0)
+            .forces(1.2, 0.8, 1.5)
+            .max_speed(5.0)
+            .max_force(0.3)
+            .size(7.0)
+            .color(0x0000FFFF)
+            .spawn_rate_multiplier(1.0)
+            .inter_species_multipliers(0.5, 0.5, 1.5)
+            .build();
         assert!(flock.update_species(species_id, updated_species));
     }
 }
