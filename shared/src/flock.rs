@@ -175,10 +175,10 @@ impl Flock {
         data
     }
 
-    pub fn get_boids_wasm(&self) -> js_sys::Float32Array {
-        let data = self.get_boids();
-        js_sys::Float32Array::from(&data[..])
-    }
+    // pub fn get_boids_wasm(&self) -> js_sys::Float32Array {
+    //     let data = self.get_boids();
+    //     js_sys::Float32Array::from(&data[..])
+    // }
 
     pub fn len(&self) -> usize {
         self.boids.len()

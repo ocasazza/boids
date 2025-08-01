@@ -20,9 +20,9 @@ impl BoundingBox {
     pub fn contains(&self, point: Vec3) -> bool {
         let min = self.center - self.half_size;
         let max = self.center + self.half_size;
-        point.x >= min.x && point.x < max.x
-            && point.y >= min.y && point.y < max.y
-            && point.z >= min.z && point.z < max.z
+        point.x >= min.x && point.x <= max.x
+            && point.y >= min.y && point.y <= max.y
+            && point.z >= min.z && point.z <= max.z
     }
 
     /// Check if this bounding box intersects with another

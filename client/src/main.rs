@@ -6,7 +6,6 @@ use web_sys::window;
 /// and then appends a greeting to the document body.
 fn main() {
     console_error_panic_hook::set_once();
-
     let document = window()
         .and_then(|win| win.document())
         .expect("Could not access the document");

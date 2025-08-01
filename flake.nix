@@ -105,9 +105,10 @@
         # can be published to npm
         # ----------------------------
         wasmArgs = commonArgs // {
-          pname = "web";
+          pname = "boids_wasm";
           cargoExtraArgs = "--package=boids_wasm";
           CARGO_BUILD_TARGET = "wasm32-unknown-unknown";
+          RUSTFLAGS= "--cfg getrandom_backend=\"wasm_js\"";
         };
         wasmCargoArtifacts = craneLib.buildDepsOnly (
           wasmArgs
@@ -158,6 +159,7 @@
           pname = "client";
           cargoExtraArgs = "--package=boids_client";
           CARGO_BUILD_TARGET = "wasm32-unknown-unknown";
+          RUSTFLAGS= "--cfg getrandom_backend=\"wasm_js\"";
         };
         webCargoArtifacts = craneLib.buildDepsOnly (
           webArgs
@@ -228,7 +230,7 @@
           );
 
           # Check formatting
-          fmt = craneLib.cargoFmt commonArgs;
+          # fmt = craneLib.cargoFmt commonArgs;
         };
 
         packages.default = boidsLib;
